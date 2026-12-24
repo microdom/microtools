@@ -1,0 +1,28 @@
+/*! µLight — contract dressing · MicroTools / mode.js family
+ * The dialog is machine-owned; first strip the documented UA baggage, then dress. */
+dialog[µ-light] {
+  margin: auto; padding: 0; border: 0; inset: 0;          /* the reset */
+  background: transparent; max-width: min(92vw, 1100px); max-height: 92vh;
+  &::backdrop { background: rgb(12 14 12 / .82); backdrop-filter: blur(6px); }
+
+  figure { margin: 0; display: grid; place-items: center;
+    img, video { max-width: min(92vw, 1100px); max-height: 80vh; border-radius: 10px;
+      box-shadow: 0 30px 80px rgb(0 0 0 / .5); display: block; }
+  }
+  p { margin: .8rem 0 0; text-align: center; color: #e8e5da; font-size: .85rem;
+    letter-spacing: .08em; }
+
+  button { position: fixed; width: 2.8rem; height: 2.8rem; border-radius: 50%;
+    padding: 0; min-height: 0; display: grid; place-items: center;
+    background: rgb(255 255 255 / .12); color: #fff; border: 1px solid rgb(255 255 255 / .25);
+    backdrop-filter: blur(4px);
+    &:hover:not(:disabled) { background: var(--color-accent, #5e7d5a);
+      border-color: var(--color-accent, #5e7d5a); }
+    &:disabled { opacity: .25; cursor: default; }
+    svg { width: 1.1rem; height: 1.1rem; }
+  }
+  /* position by role: first button = close, then prev, then next (machine markup) */
+  button:nth-of-type(1) { right: 1rem; top: 1rem; }
+  button:nth-of-type(2) { left: 1rem; top: 50%; translate: 0 -50%; }
+  button:nth-of-type(3) { right: 1rem; top: 50%; translate: 0 -50%; }
+}

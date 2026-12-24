@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroDrag — the Mode drag</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@microdom/mode.css@1/dist/mode.min.css">
+<link rel="stylesheet" href="microdrag.css">
+<script src="microdrag.js"></script><!-- ships only the tool; fetches mode core itself if missing -->
+<style>
+  /* demo dressing — three layers, as published:
+   *   structure  µ-drag            (the machine; mechanics live in microdrag.css)
+   *   modifier   µ-drag="blocks"   (subfamily: functional preset)
+   *   semantic   µ-runes / µ-main-nav  (THE instance; all dress hangs here, children bare)
+   * Five drags on one admin page never touch each other's styles. */
+  :root { --ink: #1e2a22; --paper: #faf8f2; --card: #fff; --line: #e5dfd2; --gold: #5e7d5a; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  main { max-width: var(--max-width); margin-inline: auto; padding: 3rem var(--screen-padding); }
+
+  [µ-runes] {
+    display: grid; gap: 2rem; grid-template-columns: 1fr 1fr;
+    @media (max-width: 640px) { grid-template-columns: 1fr; }
+    ul, ol { list-style: none; margin: 0; padding: 0; display: flex; gap: .75rem; flex-wrap: wrap; }
+    [draggable] {
+      width: 3.2rem; height: 3.2rem; border-radius: 12px; display: grid; place-items: center;
+      background: var(--card); border: 1px solid var(--line); font-weight: 700; cursor: grab;
+      box-shadow: 0 4px 10px rgb(0 0 0 / .08); transition: transform .12s, box-shadow .12s;
+      &.dragging { opacity: .35; }
+      &[draggable="false"] { cursor: default; opacity: .6; }
+    }
+    [µ-slot] {
+      width: 3.8rem; height: 3.8rem; border-radius: 14px; display: grid; place-items: center;
+      border: 2px dashed var(--line); transition: background .15s, border-color .15s, transform .1s;
+      &.over { border-color: var(--gold); background: rgb(94 125 90 / .12); transform: translateY(-2px); }
+      &.sealed { border-style: solid; background: rgb(0 0 0 / .05); }   /* state: a slot that refuses */
+    }
+    > .ghost { scale: 1.1; opacity: .85; box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+  }
+
+  [µ-main-nav] {
+    max-width: 22rem;
+    li { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+         padding: .55rem .8rem; margin-bottom: .4rem; cursor: grab; font-weight: 600;
+         &.dragging { opacity: .35; } }
+    > .ghost { scale: 1.03; opacity: .9; box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+  }
+
+  [µ-task-board] {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    @media (max-width: 640px) { grid-template-columns: 1fr; }
+    > div { background: rgb(0 0 0 / .035); border-radius: 12px; padding: .75rem; }
+    h4 { margin: 0 0 .6rem; font-size: .72rem; text-transform: uppercase;
+         letter-spacing: .05em; opacity: .55; }
+    li { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+         padding: .5rem .7rem; margin-bottom: .5rem; cursor: grab; font-size: .9rem;
+         &.dragging { opacity: .35; }
+         &[draggable="false"] { cursor: default; opacity: .55; } }
+    > .ghost { scale: 1.03; opacity: .9; box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>MicroDrag</h1>
+  <p>Drag a rune into a slot (place), between slots (move), onto another rune
+     (swap). Mouse or finger — same code. The sealed slot refuses. With no
+     callbacks, the machine moves the DOM; a consumer with a state graph
+     reports instead and lets its bindings repaint.</p>
+
+  <section µ-drag="blocks" µ-runes>
+    <div>
+      <h3>Pool</h3>
+      <ul>
+        <li draggable="true">ᚠ</li>
+        <li draggable="true">ᚢ</li>
+        <li draggable="true">ᚦ</li>
+        <li draggable="true">ᚨ</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Loadout</h3>
+      <ol>
+        <li µ-slot></li>
+        <li µ-slot></li>
+        <li µ-slot class="sealed"></li>
+        <li µ-slot></li>
+      </ol>
+    </div>
+  </section>
+  <h2>Menu builder — <code>sort</code> + <code>nest</code></h2>
+  <p>Drag entries to reorder — the piece itself is projected where it would
+     land; hold over the middle of an entry to nest it as a submenu (the
+     projection indents) — up to 2 levels, and the Contact entry refuses
+     children. Leave the menu area and the piece returns home. Same machine,
+     same gesture.</p>
+
+  <nav µ-drag="menu" µ-main-nav>
+    <ul>
+      <li draggable="true">Home</li>
+      <li draggable="true">Products
+        <ul>
+          <li draggable="true">Hardware</li>
+          <li draggable="true">Software</li>
+        </ul>
+      </li>
+      <li draggable="true">About</li>
+      <li draggable="true" no-nest>Contact</li>
+    </ul>
+  </nav>
+
+  <h2>Task board — <code>board</code>: columns + nesting</h2>
+  <p>A kanban: tasks sort inside a column, move across columns, and nest as
+     subtasks (drop on a card's middle, up to 2 levels). The grayed card is
+     pinned — simply not draggable — and the audit task refuses subtasks.
+     Same machine, same gesture.</p>
+
+  <section µ-drag="board" µ-task-board>
+    <div>
+      <h4>To do</h4>
+      <ul>
+        <li draggable="true">Draft the Q1 roadmap</li>
+        <li draggable="true" no-nest>Audit the login redirect</li>
+        <li draggable="true">Review API error copy</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Doing</h4>
+      <ul>
+        <li draggable="true">Ship the pricing page
+          <ul>
+            <li draggable="true">Collect testimonial quotes</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h4>Done</h4>
+      <ul>
+        <li draggable="false">Migrate billing to v2 — pinned</li>
+        <li draggable="true">Rename the staging cluster</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+  /* the wiring is the consumer's phrase (cfg.drop is a required seam) —
+     through the family queue so it runs whether or not mode was preloaded */
+  (window.µq = window.µq || []).push((µ) => {
+    /* the subfamily token already configured each machine —
+       the phrase states only what is this instance's own */
+    µ('[µ-runes]', { drag: { canDrop: slot => !slot.classList.contains('sealed') } });
+    µ('[µ-main-nav]', { drag: {} });
+    µ('[µ-task-board]', { drag: {} });
+  });
+</script>
+</body>
+</html>

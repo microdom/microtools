@@ -1,0 +1,31 @@
+/*! µSlide — contract dressing · MicroTools / mode.js family
+ * Items-per-view is the CONSUMER's stylesheet decision (override the
+ * flex-basis under your own media queries) — the machine only measures. */
+[µ-slide] {
+  /* the viewport */
+  > div { overflow: hidden; }
+  /* the track — motion lives HERE, in the cascade */
+  > div > div {
+    display: flex; gap: 1.25rem; will-change: transform;
+    transition: transform .45s cubic-bezier(.22, .61, .36, 1);
+    &.dragging { transition: none; }               /* state: the finger owns it */
+  }
+  /* default: 3 → 2 → 1 per view; replace these in your own sheet, no JS touched */
+  > div > div > * { flex: 0 0 calc((100% - 2.5rem) / 3); }
+  @media (max-width: 900px) { > div > div > * { flex-basis: calc((100% - 1.25rem) / 2); } }
+  @media (max-width: 600px) { > div > div > * { flex-basis: 100%; } }
+
+  nav {
+    display: flex; gap: .6rem; justify-content: center; margin-top: 1.25rem;
+    button {
+      width: 2.6rem; height: 2.6rem; border-radius: 50%; padding: 0; min-height: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--color-bg, #fff); color: var(--color-text, #1e2a22);
+      border: 1px solid var(--color-border, #e5dfd2);
+      &:hover:not(:disabled) { background: var(--color-accent, #5e7d5a); color: #fff;
+        border-color: var(--color-accent, #5e7d5a); }
+      &:disabled { opacity: .35; cursor: default; }
+      svg { width: 1rem; height: 1rem; }
+    }
+  }
+}

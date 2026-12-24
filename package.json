@@ -1,0 +1,49 @@
+{
+  "name": "@microdom/microtools",
+  "version": "1.0.0",
+  "description": "The MicroTools family — drop-in UI micro-tools born in Mode. One package, five tools, zero build.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Silvio Corigliano",
+  "repository": "github:microdom/microtools",
+  "homepage": "https://microdom.dev/ecosystem/",
+  "bugs": {
+    "url": "https://github.com/microdom/microtools/issues"
+  },
+  "files": [
+    "slide",
+    "drag",
+    "edit",
+    "light",
+    "notbot",
+    "!*/demo.html",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    "./slide": "./slide/muslide.js",
+    "./drag": "./drag/microdrag.js",
+    "./edit": "./edit/microedit.esm.min.js",
+    "./light": "./light/mulight.js",
+    "./notbot": "./notbot/notbot.js",
+    "./*": "./*"
+  },
+  "peerDependencies": {
+    "@microdom/mode": "^2.0.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "microdom",
+    "microtools",
+    "mode.js",
+    "slider",
+    "drag-and-drop",
+    "rich-text-editor",
+    "lightbox",
+    "captcha-alternative",
+    "drop-in",
+    "zero-build"
+  ]
+}

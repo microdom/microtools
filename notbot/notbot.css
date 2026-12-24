@@ -1,0 +1,46 @@
+/*!
+ * µNotBot — dressing (sandbox exemplar v2.2). The host div is injected by the
+ * tool itself and measures ZERO while the passive layer decides in silence;
+ * only a doubtful session sees it unfold into a drag-to-the-end track.
+ * ONE palette: --nb-c (config `color`, defaults to the page's text color) —
+ * the piece wears it solid, the track at 10% alpha, the trail at 28% with a
+ * faded tail (so the piece's rounded corners never sink into it).
+ * The mode way: no structural classes — the track is the host, the trail its
+ * ::before, the caption its ::after (attr(µ-notbot-text): the language comes
+ * from the host page's config), the piece a button, the target check a span.
+ * State classes only: nb-open, nb-grab, nb-return, nb-ok, nb-locked
+ * (states recolor by overriding --nb-c, nothing more).
+ */
+[µ-notbot] { --nb-c: var(--color-text, #111);
+  position: relative; display: block; width: 100%; flex-basis: 100%;
+  height: 0; overflow: clip;
+  border-radius: var(--radius, 6px); transition: height .2s ease, margin .2s ease; }
+[µ-notbot].nb-open { height: 48px; margin-block: .6rem;
+  background: color-mix(in srgb, var(--nb-c) 10%, transparent); }
+[µ-notbot].nb-open::before { /* the trail: same color at 28%, faded at the tail — also tints the ok state, which only overrides --nb-c */
+  content: ""; position: absolute; inset: 0 auto 0 0; width: var(--nb-fill, 48px);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--nb-c) 28%, transparent) calc(100% - 22px), transparent); }
+[µ-notbot].nb-open > span { /* the target check: grey, at the far end — where to arrive */
+  position: absolute; right: 0; top: 0; width: 48px; height: 48px;
+  display: grid; place-content: center; pointer-events: none; user-select: none;
+  font: 600 16px/1 var(--font-main, system-ui, sans-serif);
+  color: color-mix(in srgb, var(--nb-c) 45%, transparent); }
+[µ-notbot].nb-open::after { /* the track caption: the config attribute provides it, not this sheet */
+  content: attr(µ-notbot-text); position: absolute; inset: 0 48px 0 56px;
+  display: flex; align-items: center; color: var(--nb-c); pointer-events: none;
+  font: 500 14px/1 var(--font-main, system-ui, sans-serif); white-space: nowrap; overflow: hidden; }
+[µ-notbot] > button { /* the piece: the only solid element, flush with the track */
+  position: absolute; top: 0; left: 0; width: 48px; height: 48px;
+  min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0;
+  border-radius: var(--radius, 6px);
+  background: var(--nb-c); color: var(--color-bg, #fff);
+  font: 600 16px/1 var(--font-main, system-ui, sans-serif); display: grid; place-content: center;
+  cursor: grab; touch-action: none; }
+[µ-notbot].nb-grab > button { cursor: grabbing; }
+[µ-notbot] > button:focus-visible { outline: 2px solid var(--color-bg, #fff); outline-offset: -5px; }
+[µ-notbot].nb-return > button { transition: left .25s ease; }       /* didn't arrive: it slides back */
+[µ-notbot].nb-return::before { transition: width .25s ease; }
+[µ-notbot].nb-ok { --nb-c: #1fa863; }                               /* verified: the whole palette turns green */
+[µ-notbot].nb-locked { --nb-c: color-mix(in srgb, var(--color-text, #555) 55%, var(--color-bg, #fff)); }
+@media (prefers-reduced-motion: reduce) { [µ-notbot], [µ-notbot] *, [µ-notbot]::before { transition: none !important; } }

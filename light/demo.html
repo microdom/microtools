@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>µLight — the Mode lightbox</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@microdom/mode.css@1/dist/mode.min.css">
+<link rel="stylesheet" href="mulight.css">
+<script src="mulight.js"></script><!-- ships only the tool; fetches mode core + atom itself if missing -->
+<style>
+  /* demo dressing only */
+  :root { --ink: #1e2a22; --paper: #faf8f2; --line: #e5dfd2; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  main { max-width: var(--max-width); margin-inline: auto; padding: 3rem var(--screen-padding); }
+  [µ-lightbox] a {
+    display: block; border-radius: 12px; overflow: hidden; position: relative;
+    img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; background: #ccd5c2; }
+    &:hover img { filter: brightness(1.06); }
+    &[data-video]::after {
+      content: '▶'; position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 2.4rem; color: #fff; background: rgb(0 0 0 / .25);
+      text-shadow: 0 2px 12px rgb(0 0 0 / .5);
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>µLight</h1>
+  <p>Click any tile. Arrows / ← → to walk the gallery, Esc or backdrop-click to
+     close — Esc, focus-trap and focus-return come free from the native
+     <code>&lt;dialog&gt;</code>. The third tile is a video: it pauses when you
+     navigate away or close. Without JS, the links simply open the media.
+     The attribute is the contract — no wiring script on this page.</p>
+
+  <section µ-lightbox µ-grid="3-col">
+    <a href="https://picsum.photos/seed/mode-a/1200/900"><img src="https://picsum.photos/seed/mode-a/480/600" alt="Studio pose, warm light"></a>
+    <a href="https://picsum.photos/seed/mode-b/1200/900"><img src="https://picsum.photos/seed/mode-b/480/600" alt="Hands in prayer position"></a>
+    <a href="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-video><img src="https://picsum.photos/seed/mode-c/480/600" alt="Flower opening — video"></a>
+  </section>
+</main>
+</body>
+</html>

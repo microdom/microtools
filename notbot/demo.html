@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>µNotBot — frictionless validation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@microdom/mode.css@1/dist/mode.min.css">
+<link rel="stylesheet" href="notbot.css?v=2.4">
+<script src="https://cdn.jsdelivr.net/npm/@microdom/mode@2/dist/mode.min.js"></script><!-- this demo page IS a site that already runs mode… -->
+<script src="https://cdn.jsdelivr.net/npm/@microdom/mode@2/dist/atom.min.js"></script>
+<script src="notbot.js?v=2.4"></script><!-- …so the tool detects both and fetches nothing -->
+<style>
+  /* page layout only: bare tags, zero dressing classes (the mode motto) */
+  body > main { max-width: 42rem; margin-inline: auto; padding: 2.5rem var(--screen-padding, 1rem); }
+  form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  form input { flex: 1 1 9rem; width: auto; }
+  main > nav { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  main > nav a { font-size: .85rem; padding: .45rem 1rem; border: 1px solid var(--color-border, #ccc);
+    border-radius: 99px; text-decoration: none; }
+  main > nav a[aria-current] { background: var(--color-accent, #317ded); color: #fff; border-color: transparent; }
+  main > output { display: block; min-height: 1.6em; font-weight: 500; }
+  output.ok { color: #1fa863; } output.bad { color: #c0392b; }   /* class = state, nothing else */
+  details { margin-top: 2.8rem; }
+  pre { font-size: .75rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>µNotBot</h1>
+  <p>Subscribe to the newsletter and send — that's all. While you type, µNotBot reads
+  signals in silence — timing, keystrokes (how many and at what pace, never which ones),
+  movement, an invisible honeypot field. If the session looks human, the submit goes
+  straight through: <b>you see no step at all</b>. Only a doubtful session sees a
+  one-step slider open — one that measures <em>how</em> you slide.</p>
+
+  <nav aria-label="Demo mode">
+    <a href="demo.html" id="mAuto">Let it decide</a>
+    <a href="demo.html?suspect" id="mDud">View as a doubtful session</a>
+  </nav>
+
+  <!-- The form is ANY site's form: not one µNotBot tag or attribute in it.
+       The tool is attached from the script below with a single µ phrase. -->
+  <form id="signup">
+    <input name="first" placeholder="First name" aria-label="First name" autocomplete="given-name" required>
+    <input name="last" placeholder="Last name" aria-label="Last name" autocomplete="family-name" required>
+    <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+    <button type="submit">Subscribe</button>
+  </form>
+  <output role="status"></output>
+
+  <details>
+    <summary>Under the hood (signal and gesture signature, bot)</summary>
+    <p>Every decision emits a <code>notbot</code> event with the score, the passive signals,
+    the gesture signature if there was a slider, and the payload to re-score on the server.</p>
+    <p>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="bot">Simulate a bot (fills and sends with no signals)</button>
+    </p>
+    <h3>Last signature</h3>
+    <pre id="signature">—</pre>
+  </details>
+</main>
+
+<script>
+  /* The host page speaks µ too. The visible strings below are THE SITE's messages,
+   * in the site's language — they travel in the config at runtime,
+   * which is the whole i18n story: nothing hardcoded inside the tool. */
+  const SUSPECT = location.search.includes('suspect');
+  µ(SUSPECT ? '#mDud' : '#mAuto', { attr: { 'aria-current': 'true' } });
+
+  µ('#signup', { notbot: {                 /* the whole installation: one µ phrase on the form */
+    level: SUSPECT ? 'high' : 'medium',
+    text: 'Drag all the way',
+    label: 'Verification: slide the piece to the end to send',
+    ok: 'Verified',
+  } });
+
+  let human = false;
+  µ('#signup', { on: { e: 'submit', fn: e => {
+    if (!human) return;                    /* µNotBot still deciding (its listener holds the submit) */
+    e.preventDefault();                    /* demo has no backend: the real submit would go here */
+    µ(['/input, button/', '#signup'], { attr: { disabled: '' } });
+  } } });
+
+  µ.l(window, 'notbot', e => {             /* window is not an Element: µ.l is the door */
+    const d = e.detail;
+    µ('#signature', { text: JSON.stringify(d.features, null, 2) +
+      '\n\npayload for the server (' + d.payload.length + ' chars):\n' + d.payload.slice(0, 80) + '…' });
+    let txt, cls;
+    if (d.pass) {
+      human = true;
+      const n = µ(['[name=first]', '#signup'], { value: null }) || 'human';
+      txt = d.mode === 'silent'
+        ? 'Done, ' + n + '! Subscription sent — validated in silence, no extra steps.'
+        : 'Done, ' + n + '! Subscription sent.';
+      cls = 'ok';
+    } else if (µ(e.target, { classes: { has: 'nb-locked' } })) {
+      txt = 'We could not validate you here. Write to hola@microdom.dev and we will sign you up.'; cls = 'bad';
+    } else {
+      txt = 'Try again: drag the piece all the way.'; cls = 'bad';
+    }
+    µ('main > output', { text: txt, classes: { remove: ['ok', 'bad'] }, _classes: { add: cls } });
+  });
+
+  µ('#reset', { on: { e: 'click', fn: () => location.href = location.pathname + location.search } });
+
+  /* The naive bot stays in vanilla ON PURPOSE: it is the attacker — it doesn't
+   * speak µ, it dispatches raw synthetic events at constant speed. That is
+   * exactly what the gesture signature detects. */
+  µ('#bot', { on: { e: 'click', fn: async () => {
+    const form = document.getElementById('signup');
+    form.first.value = 'Bot'; form.last.value = 'Botson'; form.email.value = 'bot@farm.example';
+    form.requestSubmit();
+    await new Promise(r => setTimeout(r, 350));
+    const host = form.querySelector('[µ-notbot]'), th = host && host.querySelector('button');
+    if (!th) return;                       /* (silent pass: shouldn't happen with zero signals) */
+    const w = host.clientWidth - 48;
+    const fire = (type, x) => th.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 24, pointerId: 7, bubbles: true }));
+    fire('pointerdown', 26);
+    for (let i = 1; i <= 20; i++) { fire('pointermove', 26 + w * i / 20); await new Promise(r => setTimeout(r, 8)); }
+    fire('pointerup', 26 + w);
+  } } });
+</script>
+</body>
+</html>

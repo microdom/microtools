@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>µSlide — the Mode slider</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@microdom/mode.css@1/dist/mode.min.css">
+<link rel="stylesheet" href="muslide.css">
+<script src="muslide.js"></script><!-- ships only the tool; fetches mode core + atom itself if missing -->
+<style>
+  /* demo dressing only — nothing here is the slider's business */
+  :root { --ink: #1e2a22; --paper: #faf8f2; --card: #fff; --line: #e5dfd2; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  main { max-width: var(--max-width); margin-inline: auto; padding: 3rem var(--screen-padding); }
+  [µ-slide] article {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+    padding: 1.1rem; user-select: none;
+    figure { margin: 0 0 .8rem; aspect-ratio: 16/10; border-radius: 9px;
+      background: linear-gradient(135deg, #7d9377, #b9c8a9 60%, #e6e4d3); }
+    h3 { margin: .1rem 0 .3rem; font-size: 1.05rem; }
+    p { margin: 0; font-size: .85rem; color: #6f6a5e; }
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M9 5l7 7-7 7"/></symbol>
+</defs></svg>
+
+<main>
+  <h1>µSlide</h1>
+  <p>Arrows, keyboard (←/→ with focus inside), and touch/pointer swipe with
+     snap-to-item. Resize the window: the stylesheet decides 3 → 2 → 1 per
+     view and the machine just measures. Add <code>µ-slide="loop"</code> to wrap.
+     The attribute is the contract — no wiring script on this page.</p>
+
+  <section µ-slide>
+    <div>
+      <div>
+        <article><figure></figure><h3>Morning Flow &amp; Sound Bath</h3><p>An energizing sequence followed by deep sonic healing waves.</p></article>
+        <article><figure></figure><h3>Weekend Mindful Reset</h3><p>Unplug and realign with a restorative outdoor getaway.</p></article>
+        <article><figure></figure><h3>Advanced Core &amp; Mobility</h3><p>Focused control and functional movement.</p></article>
+        <article><figure></figure><h3>Foundations of Practice</h3><p>Breathwork, posture and gentle daily movement.</p></article>
+        <article><figure></figure><h3>Evening Wind-Down</h3><p>Slow sequences to close the day with calm.</p></article>
+        <article><figure></figure><h3>Alignment Essentials</h3><p>Hands-on guidance and functional drills.</p></article>
+        <article><figure></figure><h3>Breath &amp; Stillness</h3><p>A guided journey into stillness and clarity.</p></article>
+      </div>
+    </div>
+    <nav>
+      <button type="button" aria-label="Previous slides"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button type="button" aria-label="Next slides"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    </nav>
+  </section>
+</main>
+</body>
+</html>
