@@ -7,6 +7,8 @@ items-per-view** (flex-basis under your own media queries); the machine only
 measures the scene. Motion belongs to the cascade (a transition on the track);
 JS states *where*, CSS states *how*.
 
+**Requires Mode ≥ 2.0.1** (any 2.x core; another major is refused with one console warning).
+
 ## Quick start — the attribute is the contract
 
 Copy next to `muslide.js` + `muslide.css`; the file fetches mode core + atom
@@ -45,8 +47,8 @@ ever. Pages without mode preloaded: wrap phrases in the family queue
 
 ## Measured weight
 
-`muslide.js` 9.7 KB raw / **3.7 KB gzip** · `muslide.css` 1.5 KB raw / **0.8 KB
-gzip** · mode core + atom (fetched only if absent) **3.6 KB gzip**, shared with
+`muslide.js` 9.5 KB raw / **3.7 KB gzip** · `muslide.css` 1.5 KB raw / **0.8 KB
+gzip** · mode core + atom (fetched only if absent) **4.1 KB gzip**, shared with
 everything else Mode.js on the page. Re-measure: `gzip -9 -c muslide.js | wc -c`.
 
 ## Linked slides — they just work

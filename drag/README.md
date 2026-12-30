@@ -1,6 +1,6 @@
 # MicroDrag
 
-Drag & drop in **~6.3 KB gzip** (tool, before the shared mode runtime). **One
+Drag & drop in **~6.4 KB gzip** (tool, before the shared mode runtime). **One
 input stream, one code path**: Pointer Events + capture on the scope — mouse,
 pen and finger never diverge, no `isTouch` branch. Ghost on the compositor (the
 individual `translate` property — composes before any `scale:` you put on it),
@@ -8,6 +8,8 @@ hit-testing by `elementFromPoint` through a `pointer-events:none` ghost, smooth
 stream while the hand moves, ONE decision (place / move / swap) at release.
 The machine never touches your state: callbacks report, your graph repaints —
 with no callbacks, the DOM itself is the state.
+
+**Requires Mode ≥ 2.0.1** (any 2.x core; another major is refused with one console warning).
 
 ## Quick start — the wiring is your phrase
 
@@ -144,8 +146,8 @@ drag; keep them.
 
 ## Measured weight
 
-`microdrag.js` 18.4 KB raw / **6.3 KB gzip** · `microdrag.css` 2.5 KB raw /
-**1.0 KB gzip** · mode core (fetched only if absent) **3.0 KB gzip**, shared —
+`microdrag.js` 18.6 KB raw / **6.4 KB gzip** · `microdrag.css` 2.5 KB raw /
+**1.0 KB gzip** · mode core (fetched only if absent) **3.6 KB gzip**, shared —
 this tool needs no atoms. Re-measure: `gzip -9 -c microdrag.js | wc -c`.
 
 ## When NOT to use it

@@ -1,6 +1,6 @@
 {
   "name": "@microdom/microtools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The MicroTools family — drop-in UI micro-tools born in Mode. One package, five tools, zero build.",
   "type": "module",
   "license": "MIT",

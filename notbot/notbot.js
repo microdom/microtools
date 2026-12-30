@@ -182,42 +182,45 @@
   const isAtomLib = o => !!o && typeof o.atom === 'function' &&
     typeof o.computed === 'function' && typeof o.effect === 'function';
 
-  /* ship only the tool: check what's present, fetch from the CDN just what's missing */
+  /* µboot v1.2 (microtools-boot.md): never touch a global that is not ours; the core is
+     µdom, then µ, by fingerprint — again after a load; FLOOR = oldest core, same major */
+  const TOOL = '[µNotBot]', FLOOR = '2.0.1', V = '1.0.1';
   const CDN = (typeof window !== 'undefined' && window.µcdn) ||
     'https://cdn.jsdelivr.net/npm/@microdom/mode@2/dist/';
-  const foreignM = !isMode(window.µ) && window.µ !== undefined ? window.µ : null;
-  const foreignA = !isAtomLib(window.µatom) && window.µatom !== undefined ? window.µatom : null;
-  const missing = [];
-  if (!isMode(window.µ)) missing.push('mode.min.js');   /* core before extension (Rule 5) */
-  if (!isAtomLib(window.µatom)) missing.push('atom.min.js');
+  const core = () => [window.µdom, window.µ].find(isMode);
+  const fits = (v = '2.2.99') => {
+    const [a, b, c] = v.split('.'), [x, y, z] = FLOOR.split('.');
+    return a == x && (b - y || c - z) >= 0;
+  };
+  const have = core();
+  const missing = have && !fits(have.version) ? [] :  /* never a second core */
+    [!have && 'mode.min.js', !isAtomLib(window.µatom) && 'atom.min.js'].filter(Boolean);
   const boot = () => {
-    if (!isMode(window.µ) || !isAtomLib(window.µatom)) return;  /* load failed: loader already warned */
-    M = window.µ; AT = window.µatom;                 /* capture OURS, verified by fingerprint */
-    if (foreignM) window.µ = foreignM;                /* the page's own µ goes back untouched */
-    if (foreignA) window.µatom = foreignA;
-    window.µdom = M;                                  /* stable alias, collision or not */
-    register(M);
-    /* the family queue, SHARED: one runner for every tool. A late-booting tool
-       replays what already ran so its keys catch up — queue phrases must be
-       tool wiring (idempotent: the tools' own re-bind guards make them so). */
-    const q = window.µq;
-    if (q && q.µboot) (q.done || []).forEach(f => { try { f(window.µdom); } catch (err) { console.error(err); } });
+    const c = core();
+    if (!c) return register(c);
+    if (!fits(c.version))
+      return console.warn(`${TOOL} needs Mode ≥${FLOOR}, found ${c.version || 'pre-2.3'} — tool not installed.`);
+    if (!isAtomLib(AT = window.µatom))
+      return console.warn(TOOL + ' Mode atom not found — tool not installed.');
+    register(M = c);
+    window.µdom ??= M;
+    const q = window.µq, run = f => { try { f(M); } catch (err) { console.error(err); } };
+    if (q && q.µboot) (q.done || []).forEach(run);
     else {
       const done = [];
-      window.µq = { µboot: 1, done,
-        push: f => { done.push(f); try { f(window.µdom); } catch (err) { console.error(err); } } };
+      window.µq = { µboot: 1, done, push: f => { done.push(f); run(f); } };
       if (Array.isArray(q)) q.forEach(window.µq.push);
     }
   };
   if (!missing.length) boot();
   else {
-    /* bootstrap moment: µ cannot load itself — platform loader, sequential to keep the order */
+    /* bootstrap moment: µ cannot load itself — platform loader, in order; ?v= per release */
     const step = i => {
       if (i >= missing.length) return boot();
       const s = document.createElement('script');
-      s.src = CDN + missing[i];
+      s.src = CDN + missing[i] + '?v=' + V;
       s.onload = () => step(i + 1);
-      s.onerror = () => console.warn('[µNotBot] could not load ' + CDN + missing[i] + ' — tool not installed.');
+      s.onerror = () => console.warn(TOOL + ' could not load ' + CDN + missing[i] + ' — tool not installed.');
       document.head.appendChild(s);
     };
     step(0);

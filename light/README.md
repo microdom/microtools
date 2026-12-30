@@ -7,6 +7,8 @@ pause on navigate and on close), gallery walking with arrows and keyboard,
 counter. **Progressive by construction**: a gallery IS links to the full media,
 so without JS the links still open the files.
 
+**Requires Mode ≥ 2.0.1** (any 2.x core; another major is refused with one console warning).
+
 ## Quick start — the attribute is the contract
 
 ```html
@@ -43,8 +45,8 @@ links. Pages without mode preloaded: wrap phrases in
 
 ## Measured weight
 
-`mulight.js` 8.2 KB raw / **3.3 KB gzip** · `mulight.css` 1.5 KB raw / **0.7 KB
-gzip** · mode core + atom (fetched only if absent) **3.6 KB gzip**, shared.
+`mulight.js` 8.1 KB raw / **3.3 KB gzip** · `mulight.css` 1.5 KB raw / **0.7 KB
+gzip** · mode core + atom (fetched only if absent) **4.1 KB gzip**, shared.
 Re-measure: `gzip -9 -c mulight.js | wc -c`.
 
 ## When NOT to use it

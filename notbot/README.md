@@ -6,6 +6,8 @@ your form, done. No images, no third-party service, no network calls, no
 cookies, no keylogging (it counts keystrokes and their rhythm, never which keys,
 never field values).
 
+**Requires Mode ≥ 2.0.1** (any 2.x core; another major is refused with one console warning).
+
 **Field result (first real deployment, 2026-12):** a public form that was
 receiving ~5 spam submissions a day dropped to **zero** from the day µNotBot
 was installed, with no human complaints of being blocked.
@@ -111,9 +113,9 @@ JSON, no SDK — `µ.ax` posts it in one line if you re-score out of band.
 
 ## Measured weight
 
-`notbot.js` (the tool + its dependency check) 12.9 KB raw / **5.0 KB gzip** ·
+`notbot.js` (the tool + its dependency check) 12.7 KB raw / **4.9 KB gzip** ·
 `notbot.css` 3.4 KB raw / **1.4 KB gzip** · deps fetched only when the page
-lacks them: `mode.min.js` + `atom.min.js` **3.6 KB gzip** from the pinned CDN.
+lacks them: `mode.min.js` + `atom.min.js` **4.1 KB gzip** from the pinned CDN.
 Re-measure: `gzip -9 -c notbot.js | wc -c`.
 
 ## When NOT to use it
